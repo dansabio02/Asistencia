@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro de Asistencia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --success: #2ecc71;
+            --success-dark: #27ae60;
+            --danger: #e74c3c;
+            --danger-dark: #c0392b;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --gray-light: #bdc3c7;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            position: relative;
+        }
+        
+        h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .instructions h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .vertical-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .input-section, .output-section {
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-section {
+            background: linear-gradient(to bottom, #f9f9f9, #f0f0f0);
+            border: 1px solid #ddd;
+        }
+        
+        .output-section {
+            background: linear-gradient(to bottom, #e8f4fc, #d9edf7);
+            border: 1px solid #bce8f1;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .input-title {
+            color: var(--primary);
+        }
+        
+        .output-title {
+            color: var(--success);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        /* Estilos para los botones de entrada/salida separados */
+        .record-type-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .record-type-option {
+            display: flex;
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .record-type-option:hover {
+            border-color: var(--primary);
+            background-color: #f8f9fa;
+        }
+        
+        .record-type-option.selected {
+            border-color: var(--primary);
+            background-color: #e8f4fc;
+        }
+        
+        .record-type-option input[type="radio"] {
+            margin-right: 15px;
+
+        }
+        
+        .record-type-option label {
+            margin-bottom: 0;
+            font-weight: 600;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+        
+        .record-type-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+        
+        .entry-option .record-type-icon {
+            color: var(--success);
+        }
+        
+        .exit-option .record-type-icon {
+            color: var(--danger);
+        }
+        
+        .timestamp {
+            background-color: #f8f9fa;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 5px;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark);
+            text-align: center;
+        }
+        
+        .btn {
+            padding: 14px 25px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: var(--success-dark);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: var(--danger-dark);
+        }
+        
+        .camera-container {
+            margin: 20px 0;
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border: 2px dashed #ddd;
+        }
+        
+        #video, #capturedImage {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        
+        .camera-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .photo-status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .status-pending {
+            background-color: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .status-success {
+            background-color: #d1f7c4;
+            color: #27ae60;
+        }
+        
+        .form-actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .btn-register {
+            padding: 16px 40px;
+            font-size: 18px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .output-content {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .output-row {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .output-label {
+            font-weight: 600;
+            min-width: 150px;
+            color: var(--dark);
+        }
+        
+        .output-value {
+            flex-grow: 1;
+            color: #555;
+        }
+        
+        .output-image {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        #outputImage {
+            max-width: 100%;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-connected {
+            background-color: var(--success);
+        }
+        
+        .status-disconnected {
+            background-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Registro de Asistencia</h1>
+            <p class="subtitle">Control de ingreso y salida del personal</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>Instrucciones de uso:</h3>
+            <ol>
+                <li>Seleccione o ingrese su código de identificación</li>
+                <li>Seleccione el tipo de registro (Entrada o Salida)</li>
+                <li>Active la cámara y tome una foto (obligatorio)</li>
+                <li>Revise que la información sea correcta</li>
+                <li>Haga clic en Registrar para guardar la información</li>
+            </ol>
+        </div>
+        
+        <div class="vertical-layout">
+            <!-- Sección de Entrada -->
+            <section class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-sign-in-alt input-title"></i>
+                    <h2 class="input-title">Datos de Entrada</h2>
+                </div>
+                
+                <form id="attendanceForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="code">Código de Identificación:</label>
+                            <select id="code" required>
+                                <option value="">Seleccione un código</option>
+                                <option value="DBS001">DBS001 - Juan Pérez</option>
+                                <option value="DBS002">DBS002 - María García</option>
+                                <option value="DBS003">DBS003 - Carlos López</option>
+                                <option value="DBS004">DBS004 - Ana Rodríguez</option>
+                                <option value="DBS005">DBS005 - Luis Martínez</option>
+                                <option value="DBS006">DBS006 - Laura Hernández</option>
+                                <option value="DBS007">DBS007 - Diego González</option>
+                                <option value="DBS008">DBS008 - Sofía Díaz</option>
+                                <option value="DBS009">DBS009 - Miguel Ruiz</option>
+                                <option value="DBS010">DBS010 - Elena Torres</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="manualCode">O ingrese manualmente:</label>
+                            <input type="text" id="manualCode" placeholder="Ingrese su código aquí">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tipo de Registro:</label>
+                        <div class="record-type-container">
+                            <div class="record-type-option entry-option selected" onclick="selectRecordType('entry')">
+                                <input type="radio" id="entry" name="recordType" value="entry" checked>
+                                <i class="fas fa-sign-in-alt record-type-icon"></i>
+                                <label for="entry">Entrada</label>
+                            </div>
+                            <div class="record-type-option exit-option" onclick="selectRecordType('exit')">
+                                <input type="radio" id="exit" name="recordType" value="exit">
+                                <i class="fas fa-sign-out-alt record-type-icon"></i>
+                                <label for="exit">Salida</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Hora Registrada:</label>
+                        <div class="timestamp" id="timestamp">--:--</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Captura de Foto (Obligatoria):</label>
+                        <div class="camera-container">
+                            <video id="video" autoplay playsinline></video>
+                            <canvas id="canvas" class="hidden"></canvas>
+                            <img id="capturedImage" class="hidden" alt="Foto capturada">
+                            
+                            <div class="camera-buttons">
+                                <button type="button" class="btn btn-primary" id="startCamera">
+                                    <i class="fas fa-camera"></i> Activar Cámara
+                                </button>
+                                <button type="button" class="btn btn-danger" id="capturePhoto" disabled>
+                                    <i class="fas fa-camera-retro"></i> Tomar Foto
+                                </button>
+                            </div>
+                            
+                            <div class="photo-status status-pending" id="photoStatus">
+                                <i class="fas fa-exclamation-circle"></i> Foto no capturada
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success btn-register" id="submitBtn" disabled>
+                            <i class="fas fa-check-circle"></i> Registrar Asistencia
+                        </button>
+                    </div>
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Enviando datos, por favor espere...</p>
+                    </div>
+                </form>
+            </section>
+            
+            <!-- Sección de Salida -->
+            <section class="output-section">
+                <div class="section-title">
+                    <i class="fas fa-sign-out-alt output-title"></i>
+                    <h2 class="output-title">Información de Salida</h2>
+                </div>
+                
+                <div class="output-content">
+                    <div class="output-row">
+                        <span class="output-label">Estado:</span>
+                        <span class="output-value" id="outputStatus">Esperando registro...</span>
+                    </div>
+                    
+                    <div class="output-row">
+                        <span class="output-label">Código:</span>
+                        <span class="output-value" id="outputCode">--</span>
+                    </div>
+                    
+                    <div class="output-row">
+                        <span class="output-label">Tipo de Registro:</span>
+                        <span class="output-value" id="outputType">--</span>
+                    </div>
+                    
+                    <div class="output-row">
+                        <span class="output-label">Fecha y Hora:</span>
+                        <span class="output-value" id="outputDateTime">--</span>
+                    </div>
+                    
+                    <div class="output-image">
+                        <img id="outputImage" class="hidden" alt="Foto de asistencia">
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <footer>
+        <p>Sistema de Registro de Asistencia by Daniel Naula &copy; 2025</p>
+    </footer>
+
+    <script>
+        function selectRecordType(type) {
+            const entryOption = document.querySelector('.entry-option');
+            const exitOption = document.querySelector('.exit-option');
+            const entryRadio = document.getElementById('entry');
+            const exitRadio = document.getElementById('exit');
+            
+            if (type === 'entry') {
+                entryOption.classList.add('selected');
+                exitOption.classList.remove('selected');
+                entryRadio.checked = true;
+            } else {
+                exitOption.classList.add('selected');
+                entryOption.classList.remove('selected');
+                exitRadio.checked = true;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Referencias a elementos DOM
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const capturedImage = document.getElementById('capturedImage');
+            const startCameraBtn = document.getElementById('startCamera');
+            const capturePhotoBtn = document.getElementById('capturePhoto');
+            const photoStatus = document.getElementById('photoStatus');
+            const submitBtn = document.getElementById('submitBtn');
+            const timestamp = document.getElementById('timestamp');
+            const attendanceForm = document.getElementById('attendanceForm');
+            const codeSelect = document.getElementById('code');
+            const manualCodeInput = document.getElementById('manualCode');
+            const notification = document.getElementById('notification');
+            const loading = document.getElementById('loading');
+            
+            // Elementos de salida
+            const outputStatus = document.getElementById('outputStatus');
+            const outputCode = document.getElementById('outputCode');
+            const outputType = document.getElementById('outputType');
+            const outputDateTime = document.getElementById('outputDateTime');
+            const outputImage = document.getElementById('outputImage');
+            
+            // URL de Google Apps Script (ya implementada)
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7t_KKHv2faAwW7Z4KMyi4pqzxTd98kMGkfQjz4pY6FMjSKIYIpOFuKt95nSmUz-R2GQ/exec';
+            
+            // Variables de estado
+            let stream = null;
+            let photoTaken = false;
+            
+            // Actualizar timestamp en tiempo real
+            function updateTimestamp() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString();
+                const dateString = now.toLocaleDateString();
+                timestamp.textContent = `${dateString} ${timeString}`;
+            }
+            
+            setInterval(updateTimestamp, 1000);
+            updateTimestamp();
+            
+            // Sincronizar los campos de código
+            codeSelect.addEventListener('change', function() {
+                if (this.value) {
+                    manualCodeInput.value = this.value;
+                }
+            });
+            
+            manualCodeInput.addEventListener('input', function() {
+                if (this.value) {
+                    codeSelect.value = "";
+                }
+            });
+            
+            // Mostrar notificación
+            function showNotification(message, type) {
+                notification.textContent = message;
+                notification.className = `notification ${type} show`;
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Actualizar la sección de salida
+            function updateOutputSection(data, imageData = null) {
+                outputStatus.textContent = "Registro exitoso";
+                outputStatus.style.color = "green";
+                outputCode.textContent = data.codigo;
+                outputType.textContent = data.tipo;
+                outputDateTime.textContent = `${data.fecha} ${data.hora}`;
+                
+                if (imageData) {
+                    outputImage.src = imageData;
+                    outputImage.classList.remove('hidden');
+                }
+            }
+            
+            // Activar cámara
+            startCameraBtn.addEventListener('click', async function() {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            facingMode: 'user',
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }, 
+                        audio: false 
+                    });
+                    
+                    video.srcObject = stream;
+                    capturePhotoBtn.disabled = false;
+                    startCameraBtn.disabled = true;
+                    
+                    // Mostrar video y ocultar imagen capturada si existe
+                    video.classList.remove('hidden');
+                    capturedImage.classList.add('hidden');
+                    
+                } catch (error) {
+                    console.error('Error al acceder a la cámara:', error);
+                    showNotification('No se pudo acceder a la cámara. Asegúrese de permitir el acceso.', 'error');
+                }
+            });
+            
+            // Capturar foto
+            capturePhotoBtn.addEventListener('click', function() {
+                if (!stream) return;
+                
+                const context = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Detener la cámara
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                
+                // Mostrar la imagen capturada
+                const imageData = canvas.toDataURL('image/png');
+                capturedImage.src = imageData;
+                capturedImage.classList.remove('hidden');
+                video.classList.add('hidden');
+                
+                photoTaken = true;
+                photoStatus.textContent = 'Foto capturada correctamente';
+                photoStatus.className = 'photo-status status-success';
+                
+                // Habilitar el botón de enviar
+                submitBtn.disabled = false;
+                capturePhotoBtn.disabled = true;
+                startCameraBtn.disabled = false;
+                startCameraBtn.textContent = ' Volver a tomar foto';
+                
+                showNotification('Foto capturada correctamente', 'success');
+                
+                // Guardar la imagen para usarla luego
+                capturedImage.dataset.imageData = imageData;
+            });
+            
+            // Manejar envío del formulario
+            attendanceForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (!photoTaken) {
+                    showNotification('Debe capturar una foto antes de registrar.', 'error');
+                    return;
+                }
+                
+                const codeValue = manualCodeInput.value || codeSelect.value;
+                if (!codeValue) {
+                    showNotification('Debe ingresar o seleccionar un código.', 'error');
+                    return;
+                }
+                
+                const recordType = document.querySelector('input[name="recordType"]:checked').value;
+                const now = new Date();
+                
+                const formData = {
+                    codigo: codeValue,
+                    tipo: recordType === 'entry' ? 'Entrada' : 'Salida',
+                    fecha: now.toLocaleDateString(),
+                    hora: now.toLocaleTimeString(),
+                    timestamp: now.toISOString()
+                };
+                
+                // Mostrar indicador de carga
+                loading.style.display = 'block';
+                submitBtn.disabled = true;
+                
+                try {
+                    // Enviar datos a Google Sheets
+                    const response = await sendDataToGoogleSheets(formData);
+                    
+                    if (response.result === 'success') {
+                        showNotification('Registro exitoso. Datos enviados correctamente.', 'success');
+                        
+                        // Actualizar la sección de salida
+                        updateOutputSection(formData, capturedImage.dataset.imageData);
+                        
+                        // Reiniciar formulario
+                        attendanceForm.reset();
+                        capturedImage.classList.add('hidden');
+                        video.classList.remove('hidden');
+                        photoTaken = false;
+                        photoStatus.textContent = 'Foto no capturada';
+                        photoStatus.className = 'photo-status status-pending';
+                        startCameraBtn.textContent = 'Activar Cámara';
+                        submitBtn.disabled = true;
+                    } else {
+                        showNotification('Error al guardar los datos: ' + response.message, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showNotification('Error de conexión. Intente nuevamente.', 'error');
+                } finally {
+                    // Ocultar indicador de carga
+                    loading.style.display = 'none';
+                    submitBtn.disabled = !photoTaken;
+                }
+            });
+            
+            // Función para enviar datos a Google Sheets
+            async function sendDataToGoogleSheets(data) {
+                try {
+                    // Usar un proxy para evitar problemas de CORS
+                    const proxyUrl = 'https://cors-anywhere.herokuapp.com/';
+                    const response = await fetch(proxyUrl + SCRIPT_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Error en la respuesta del servidor: ' + response.status);
+                    }
+                    
+                    const result = await response.json();
+                    return result;
+                    
+                } catch (error) {
+                    console.error('Error al enviar datos:', error);
+                    
+                    // Intentar sin proxy si falla
+                    try {
+                        const response = await fetch(SCRIPT_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(data)
+                        });
+                        
+                        // Con no-cors no podemos leer la respuesta, pero asumimos éxito
+                        return {result: 'success', message: 'Datos enviados (modo no-cors)'};
+                    } catch (secondError) {
+                        console.error('Error también en modo no-cors:', secondError);
+                        throw new Error('No se pudo conectar con Google Sheets');
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
